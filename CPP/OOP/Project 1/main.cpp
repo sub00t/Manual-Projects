@@ -103,11 +103,30 @@ class SecurityCamera : public SmartDevice {
             isRecording = false;
         }
 
-        // TO DO: Kamera video çekerken söndürülerse (turnOff), recording de avtomatik dayanmalidir.
+        void turnOff() {
+            if (isRecording) {
+                cout << "Camera is recording currently, please wait for recording to stop..." << endl;
 
-        // TO DO: Kamera sönülüdürse (!isOnline), görüntü keyfiyyeti deyişdirile bilmez.
+                isRecording = false;
+
+                cout << "Recording stopped. Camera will turn off now." << endl;
+            }
+
+            isOnline = false;
+
+        }
+
 
         void setResolution(string resolution) {
+            
+            if(!isOnline) {
+                cout << "Cannot change resolution. Camera is offline." << endl;
+
+                cout << "Camera is turning on automatically..." << endl;
+
+                turnOn();
+            }
+            
             while (resolution != "720p" && resolution != "1080p" && resolution != "2K" && resolution != "4K") {
 
                 cout << "Unsupported resolution. Please re-enter a supported resolution... ";
