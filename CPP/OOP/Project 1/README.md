@@ -6,9 +6,9 @@ A C++ console application that simulates the management of smart home devices. T
 
 The application currently supports two types of devices: a thermostat and a security camera.
 
-Both inherit from the `SmartDevice` class, which handles shared functionality such as device identification, online status, activation and deactivation.
+Both inherit from the `SmartDevice` base class, which handles shared functionality such as device identification, online status, activation and deactivation.
 
-Each derived class extends this functionality with its own attributes and operations.
+Each derived class extends the base functionality with its own attributes and operations.
 
 ## How It Works
 
@@ -16,49 +16,68 @@ Each derived class extends this functionality with its own attributes and operat
 
 The base class contains the common properties and operations shared by all devices.
 
+**Attributes:**
 - `deviceID` – Private device identifier.
-- `deviceName` – Device name.
-- `isOnline` – Tracks whether the device is active.
+- `deviceName` – Protected device name.
+- `isOnline` – Protected device status.
 
-It also provides the following methods:
-
-- `setDeviceInfo()` – Validates and assigns device information.
+**Methods:**
+- `setDeviceInfo()` – Validates and assigns device information. Device IDs must be positive.
 - `turnOn()` – Activates the device.
 - `turnOff()` – Deactivates the device.
 - `displayStatus()` – Displays general device information.
 
+All devices are initialized with an offline status through the base constructor.
+
 ### Thermostat
 
-Inherits from `SmartDevice` and introduces temperature management.
+Inherits publicly from `SmartDevice` and introduces temperature management.
 
 It maintains two temperature values:
 
-- `currentTemperature`
-- `targetTemperature`
+- `currentTemperature` – Represents the current room temperature.
+- `targetTemperature` – Represents the desired temperature.
 
-The `setTemperature()` method checks the provided value before updating the target temperature. If the thermostat is offline, it automatically activates before applying the setting.
+Both values are initialized to `22.0°C`.
 
-`displayThermostatInfo()` displays both temperature values alongside the general device status.
+**Methods:**
+- `setTemperature()` – Validates the requested temperature and updates the target value.
+- `heatStep()` – Gradually increases the current temperature.
+- `coolStep()` – Gradually decreases the current temperature.
+- `displayThermostatInfo()` – Displays general device information alongside temperature values.
+
+The temperature must remain within the supported range of -20°C to 50°C. Invalid values trigger another input request.
+
+If the thermostat is offline when a temperature adjustment is requested, it automatically turns on before proceeding.
+
+Temperature changes are simulated in 1°C increments until the target temperature is reached.
 
 ### SecurityCamera
 
-Also inherits from `SmartDevice`, adding camera-specific functionality.
+Also inherits publicly from `SmartDevice`, adding camera-specific functionality.
 
-It maintains:
+It maintains two additional attributes:
 
-- `resolution` – Current camera resolution.
-- `isRecording` – Recording state.
+- `resolution` – Current camera resolution, initialized to `1080p`.
+- `isRecording` – Tracks whether video recording is active, initialized to `false`.
 
-Available operations:
-
+**Methods:**
 - `setResolution()` – Changes the camera resolution after validating the input.
-- `startRecording()` – Activates the camera if necessary and starts recording.
+- `startRecording()` – Starts video recording and automatically activates the camera if it is offline.
 - `stopRecording()` – Stops an active recording.
-- `displayCameraInfo()` – Displays camera status, resolution and recording state.
+- `turnOff()` – Stops recording before deactivating the camera.
+- `displayCameraInfo()` – Displays general device information, resolution and recording status.
+
+Supported camera resolutions:
+
+- `720p`
+- `1080p`
+- `2K`
+- `4K`
 
 ## Example Usage
 
-The following example shows how both device types are initialized and managed.
+The following example demonstrates object initialization and the main operations supported by both device types.
 
 ```cpp
 int main()
@@ -76,11 +95,10 @@ int main()
     camera.startRecording();
     camera.displayCameraInfo();
 
+    // Stop recording and shut down devices
     camera.stopRecording();
-
-    // Device shutdown
-    thermostat.turnOff();
     camera.turnOff();
+    thermostat.turnOff();
 
     return 0;
 }
@@ -100,19 +118,23 @@ int main()
 - Both derived classes use public inheritance.
 - All three classes use parameterized constructors.
 - Derived constructors initialize the base class through constructor chaining.
-- Shared device operations are implemented in the base class.
-- Device-specific attributes are maintained within their respective derived classes.
+- Shared device functionality is implemented in `SmartDevice`.
+- Device-specific attributes and operations are maintained in their respective derived classes.
 - Private and protected access specifiers control access to class members.
+- Display methods are declared `const` because they do not modify object state.
 
-## Input Validation
+## Input Validation & Device Behavior
 
-The application includes basic validation for device operations:
+The application includes basic validation and state management:
 
-- Device IDs must be positive.
-- Temperature values are checked against the supported range.
+- Device IDs must be positive integers.
+- Temperature values must remain within the supported range.
+- Invalid temperature input triggers another input request.
 - Camera resolution is restricted to supported formats.
 - Recording operations check the current recording state.
-- Device activation is handled when required by camera recording operations.
+- An offline camera is automatically activated when recording is started.
+- Turning off a recording camera automatically stops its recording first.
+- Thermostat temperature adjustments are simulated through gradual heating and cooling steps.
 
 ## Build & Run
 
@@ -138,4 +160,4 @@ Run on Linux:
 
 ## Project Scope
 
-This project focuses on practicing class design, inheritance, constructor initialization and basic business logic in C++ through a practical smart home scenario.
+This project focuses on practicing class design, inheritance, encapsulation, parameterized constructors, constructor chaining and basic business logic in C++ through a practical smart home scenario.
