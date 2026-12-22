@@ -36,7 +36,7 @@ class SmartDevice {
             isOnline = false;
         }
 
-        void displayStatus() {
+        void displayStatus() const {
             cout << "Device ID: " << deviceID << endl;
 
             cout << "Device Name: " << deviceName << endl;
@@ -50,6 +50,42 @@ class Thermostat : public SmartDevice {
     private:
         double currentTemperature;
         double targetTemperature;
+
+        void heatStep() {
+            
+                if (targetTemperature - currentTemperature < 1.0) {
+                    currentTemperature = targetTemperature;
+                }
+
+                else {
+                    currentTemperature += 1.0;
+                }
+
+                cout << "Temperature is " << currentTemperature << " C" << endl; 
+
+                if (currentTemperature == targetTemperature) {
+                    cout << "Heating process finished. Temperature is: " << currentTemperature << endl;
+                }
+
+        }
+
+        void coolStep() {
+
+                if (currentTemperature - targetTemperature < 1.0) {
+                    currentTemperature = targetTemperature;
+                }
+
+                else {
+                    currentTemperature -= 1.0;
+                }
+
+                cout << "Temperature is " << currentTemperature << " C" << endl;
+
+                if (currentTemperature == targetTemperature) {
+                    cout << "Cooling process finished. Temperature is: " << currentTemperature << endl;
+                }
+
+        }
 
     public:
         Thermostat(int deviceID, string deviceName) : SmartDevice(deviceID, deviceName) {
@@ -77,11 +113,32 @@ class Thermostat : public SmartDevice {
 
             targetTemperature = temperature;
             cout << "Target temperature set to " << targetTemperature << " C" << endl;
+
+            if (currentTemperature < targetTemperature) {
+                cout << "Heating process is starting..." << endl;
+
+            }
+            
+            else if (currentTemperature > targetTemperature) {
+                cout << "Cooling process is starting..." << endl;
+            }
+
+              
+            while (currentTemperature != targetTemperature) {
+
+                if (currentTemperature < targetTemperature) {
+                    heatStep();
+                }
+                
+                else if (currentTemperature > targetTemperature) {
+                    coolStep();
+                }
+
+            }
+            
         }
 
-        // TO DO: Otağın temperaturunu tedricen deyişmek (isitme/soyutma) funksiyasını elavə et
-
-        void displayThermostatInfo() {
+        void displayThermostatInfo() const {
             displayStatus();
 
             cout << "Current Temperature: " << currentTemperature << endl;
@@ -115,7 +172,6 @@ class SecurityCamera : public SmartDevice {
             isOnline = false;
 
         }
-
 
         void setResolution(string resolution) {
             
@@ -171,7 +227,7 @@ class SecurityCamera : public SmartDevice {
 
         }
 
-        void displayCameraInfo() {
+        void displayCameraInfo() const {
             displayStatus();
 
             cout << "Camera Resolution is: " << resolution << endl;
@@ -182,7 +238,7 @@ class SecurityCamera : public SmartDevice {
 };
 
 int main() {
-  
+    
     // Create objects using parameterized constructors.
     Thermostat thermostat(301, "Living Room Thermostat");
     SecurityCamera camera(401, "Front Door Camera");
